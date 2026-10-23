@@ -10,6 +10,7 @@
   "license": "apache-2.0",
   "keywords": ["natural gradient descent", "PINNs", "randomized numerical linear algebra", "Nyström", "RPCholesky", "JAX"],
   "related_identifiers": [
+    {"identifier": "10.1016/j.cma.2026.119456", "relation": "isSupplementTo", "scheme": "doi"},
     {"identifier": "arXiv:2505.11638", "relation": "isSupplementTo", "scheme": "arxiv"}
   ]
 }

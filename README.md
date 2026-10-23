@@ -5,6 +5,7 @@
 [![PyPI](https://img.shields.io/pypi/v/randngd?color=0B1A33)](https://pypi.org/project/randngd/)
 [![Python](https://img.shields.io/pypi/pyversions/randngd?color=0B1A33)](https://pypi.org/project/randngd/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-0B1A33)](https://github.com/IvanBioli/preconditioned-natural-gradient/blob/main/LICENSE)
+[![Paper](https://img.shields.io/badge/CMAME-10.1016%2Fj.cma.2026.119456-0B1A33)](https://doi.org/10.1016/j.cma.2026.119456)
 [![arXiv](https://img.shields.io/badge/arXiv-2505.11638-b31b1b.svg)](https://arxiv.org/abs/2505.11638)
 
 ```bash
@@ -216,18 +217,23 @@ Issues and pull requests are welcome.
 
 ## Citation
 
-If you use `randngd`, please cite the paper:
+If you use `randngd`, please cite the paper, published in *Computer Methods in Applied
+Mechanics and Engineering* ([doi:10.1016/j.cma.2026.119456](https://doi.org/10.1016/j.cma.2026.119456);
+preprint: [arXiv:2505.11638](https://arxiv.org/abs/2505.11638)):
 
 ```bibtex
-@misc{bioli2025accelerating,
-  title         = {Accelerating Natural Gradient Descent for {PINNs} with Randomized Numerical Linear Algebra},
-  author        = {Bioli, Ivan and Marcati, Carlo and Sangalli, Giancarlo},
-  year          = {2025},
-  eprint        = {2505.11638},
-  archivePrefix = {arXiv},
-  primaryClass  = {math.NA},
-  doi           = {10.48550/arXiv.2505.11638},
-  url           = {https://arxiv.org/abs/2505.11638}
+@article{bioli2027accelerating,
+  title    = {Accelerating natural gradient descent for {PINNs} with randomized numerical linear algebra},
+  journal  = {Computer Methods in Applied Mechanics and Engineering},
+  volume   = {464},
+  pages    = {119456},
+  year     = {2027},
+  issn     = {0045-7825},
+  doi      = {10.1016/j.cma.2026.119456},
+  url      = {https://www.sciencedirect.com/science/article/pii/S0045782526007292},
+  author   = {Ivan Bioli and Carlo Marcati and Giancarlo Sangalli},
+  keywords = {Natural gradient, Randomized Numerical Linear Algebra, Preconditioning, Neural networks, PDEs},
+  abstract = {Natural Gradient Descent (NGD) has emerged as a promising optimization algorithm for training neural network-based solvers for partial differential equations (PDEs), such as Physics-Informed Neural Networks (PINNs). However, its practical use is often limited by the high computational cost of solving linear systems involving the Gramian matrix. While matrix-free NGD methods based on the conjugate gradient (CG) method avoid explicit matrix inversion, the ill-conditioning of the Gramian significantly slows the convergence of CG. In this work, we extend matrix-free NGD to broader classes of problems than previously considered and propose the use of Randomized Numerical Linear Algebra (RandNLA) techniques for efficient preconditioning of the inner CG solver. The resulting algorithms demonstrate substantial performance improvements over existing NGD-based methods on a range of PDE problems discretized using neural networks, and offer competitive results compared to other state-of-the-art optimizers.}
 }
 ```
 

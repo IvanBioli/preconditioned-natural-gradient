@@ -24,7 +24,8 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/IvanBioli/preconditioned-natural-gradient"
-Paper = "https://arxiv.org/abs/2505.11638"
+Paper = "https://doi.org/10.1016/j.cma.2026.119456"
+arXiv = "https://arxiv.org/abs/2505.11638"
 
 [project.optional-dependencies]
 examples = ["flax>=0.12", "tensorboardX", "scipy", "ssbroyden-optimistix>=0.1,<0.2"]
