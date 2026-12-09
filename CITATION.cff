@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the paper below."
 title: "randngd: natural gradient descent for neural PDE solvers with randomized preconditioners"
 type: software
-version: 0.1.1
+version: 0.2.0
 license: Apache-2.0
 repository-code: "https://github.com/IvanBioli/preconditioned-natural-gradient"
 identifiers:

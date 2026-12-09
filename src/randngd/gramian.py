@@ -9,6 +9,8 @@ strategies for products with the Gramian:
 - :meth:`Gramian.from_jacobians`: precomputed Jacobians, ``G v = sum w J^T (J v)``.
 - :meth:`Gramian.from_jacobian_and_mat`: ``G = w J^T M J`` with ``M`` a (sparse) matrix,
   e.g. a finite element mass or stiffness matrix (FEINNs).
+- :meth:`Gramian.from_jacobian_and_innerfun`: ``G = w J^T B J`` with ``B`` applied by a
+  function, e.g. ``B = A^T M^{-1} A`` for a dual-norm residual.
 - :meth:`Gramian.from_matfree_terms`: Jacobians recomputed batch by batch on the fly.
 """
 
@@ -99,6 +101,77 @@ class Gramian(eqx.Module):
 
             def diag_fn():
                 return weight * jnp.sum(J * (M @ J), axis=0)
+
+        else:
+            raise ValueError(f"mode must be 'cached' or 'lazy', got {mode!r}")
+
+        return cls(
+            n=n,
+            _vp_fn=vp_fn,
+            _matp_fn=matp_fn,
+            _cols_fn=cols_fn,
+            _rows_fn=rows_fn,
+            _diagonal=diagonal,
+            _diag_fn=diag_fn,
+        )
+
+    @classmethod
+    def from_jacobian_and_innerfun(
+        cls,
+        J: Array,
+        innerfun: Callable[[Array], Array],
+        weight: float = 1.0,
+        mode: Literal["cached", "lazy"] = "cached",
+    ) -> "Gramian":
+        """``G = weight * J^T B J`` with the inner operator ``B`` given as a function.
+
+        `innerfun` applies ``B`` to a vector of shape ``(N,)`` or to a matrix of shape
+        ``(N, k)`` (column by column). Use it when ``B`` is only available through
+        products, e.g. ``B = A^T M^{-1} A`` applied with a sparse factorisation of ``M``
+        (the dual-norm metric of a finite element or isogeometric residual).
+
+        With ``mode="cached"``, ``BJ = innerfun(J)`` is formed once and products use
+        ``J^T (BJ v)``; with ``mode="lazy"`` they use ``J^T innerfun(J v)``, which applies
+        ``B`` once per product and never forms ``BJ``. The two are mathematically equal
+        but round differently.
+        """
+        n = J.shape[1]
+        diagonal = None
+
+        if mode == "cached":
+            BJ = innerfun(J)
+            diagonal = weight * jnp.sum(J * BJ, axis=0)
+
+            def vp_fn(v):
+                return weight * (J.T @ (BJ @ v))
+
+            def matp_fn(Mat):
+                return weight * (J.T @ (BJ @ Mat))
+
+            def cols_fn(indices):
+                return weight * (J.T @ BJ[:, indices])
+
+            def rows_fn(indices):
+                return weight * (J[:, indices].T @ BJ)
+
+            diag_fn = None
+
+        elif mode == "lazy":
+
+            def vp_fn(v):
+                return weight * (J.T @ innerfun(J @ v))
+
+            def matp_fn(Mat):
+                return weight * (J.T @ innerfun(J @ Mat))
+
+            def cols_fn(indices):
+                return weight * (J.T @ innerfun(J[:, indices]))
+
+            def rows_fn(indices):
+                return weight * (J[:, indices].T @ innerfun(J))
+
+            def diag_fn():
+                return weight * jnp.sum(J * innerfun(J), axis=0)
 
         else:
             raise ValueError(f"mode must be 'cached' or 'lazy', got {mode!r}")

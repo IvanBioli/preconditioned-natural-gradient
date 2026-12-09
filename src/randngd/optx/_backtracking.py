@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Backtracking Armijo line search, adapted from Optimistix (Apache-2.0, copyright the
-# Optimistix authors). Changes: an optional ``min_stepsize``, and the search state also
-# records whether the last trial was accepted and how many trials the current search
-# has taken.
+# Optimistix authors). Changes: an optional ``min_stepsize``, an optional warm start
+# (``growth``), and the search state also records whether the last trial was accepted
+# and how many trials the current search has taken.
 
 from typing import ClassVar, TypeAlias, cast
 
@@ -43,12 +43,20 @@ class BacktrackingArmijo(optx.AbstractSearch):
         instead of `step_init` (until the next Armijo acceptance). This is the
         behaviour used for the paper's experiments. With `None` (the default) the
         search behaves exactly like `optimistix.BacktrackingArmijo`.
+    - `growth`: if not `None`, warm-start each search: after a step of size `s` is
+        accepted, the next search starts at `min(step_init, growth * s)` (and not below
+        `min_stepsize`) instead of `step_init`. When the accepted steps are steady this
+        costs one trial per step instead of re-halving from `step_init` every time, and
+        the full step is tried again as soon as the accepted ones reach
+        `step_init / growth`. With `None` (the default) every search starts at
+        `step_init`.
     """
 
     decrease_factor: ScalarLike = 0.5
     slope: ScalarLike = 0.1
     step_init: ScalarLike = 1.0
     min_stepsize: ScalarLike | None = None
+    growth: ScalarLike | None = None
     info_needed_at_y_eval: ClassVar[type] = FunctionInfo.Eval
 
     def __post_init__(self):
@@ -73,6 +81,12 @@ class BacktrackingArmijo(optx.AbstractSearch):
                 self.min_stepsize,
                 self.min_stepsize <= 0,  # pyright: ignore
                 "`BacktrackingArmijo(min_stepsize=...)` must be strictly greater than 0.",
+            )
+        if self.growth is not None:
+            self.growth = eqx.error_if(
+                self.growth,
+                self.growth < 1,  # pyright: ignore
+                "`BacktrackingArmijo(growth=...)` must be at least 1.",
             )
 
     def init(self, y, f_info_struct) -> BacktrackingState:
@@ -126,6 +140,14 @@ class BacktrackingArmijo(optx.AbstractSearch):
             below_min = step_size < self.min_stepsize
             accept = accept | below_min
             step_size = jnp.where(below_min, self.min_stepsize, step_size)
+
+        # Warm start: after an accepted (non-first) step, the next search starts at
+        # growth times the step just accepted, capped at step_init.
+        if self.growth is not None:
+            warm = jnp.minimum(self.step_init, self.growth * state.step_size)
+            if self.min_stepsize is not None:
+                warm = jnp.maximum(warm, self.min_stepsize)
+            step_size = jnp.where(accept & ~first_step, warm, step_size)
 
         step_size = cast(Scalar, step_size)
         ls_iter_num = jnp.where(accept, jnp.array(0), state.ls_iter_num + 1)
