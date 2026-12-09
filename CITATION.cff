@@ -7,8 +7,8 @@ license: Apache-2.0
 repository-code: "https://github.com/IvanBioli/preconditioned-natural-gradient"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.23297667"
-    description: "Zenodo, version 0.1.0"
+    value: "10.5281/zenodo.25009281"
+    description: "Zenodo, version 0.2.0"
   - type: doi
     value: "10.5281/zenodo.23297666"
     description: "Zenodo, all versions"

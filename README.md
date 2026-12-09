@@ -237,8 +237,8 @@ preprint: [arXiv:2505.11638](https://arxiv.org/abs/2505.11638)):
 }
 ```
 
-To refer to an exact version of the code, it is archived on Zenodo: version 0.1.0 is
-[doi:10.5281/zenodo.23297667](https://doi.org/10.5281/zenodo.23297667); all versions:
+To refer to an exact version of the code, it is archived on Zenodo: version 0.2.0 is
+[doi:10.5281/zenodo.25009281](https://doi.org/10.5281/zenodo.25009281); all versions:
 [doi:10.5281/zenodo.23297666](https://doi.org/10.5281/zenodo.23297666).
 
 ## Acknowledgements
